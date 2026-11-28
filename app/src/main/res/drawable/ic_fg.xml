@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona generica: segni + − × = su sfondo verde -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- + -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M40,34h4v8h8v4h-8v8h-4v-8h-8v-4h8z" />
+    <!-- − -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M58,42h18v4h-18z" />
+    <!-- × -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M34.5,61.3l2.8,-2.8l5.7,5.7l5.7,-5.7l2.8,2.8l-5.7,5.7l5.7,5.7l-2.8,2.8l-5.7,-5.7l-5.7,5.7l-2.8,-2.8l5.7,-5.7z" />
+    <!-- = -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M58,61h18v4h-18zM58,69h18v4h-18z" />
+</vector>
