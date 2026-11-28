@@ -40,8 +40,9 @@ import java.util.Locale;
  *    Da quel momento, qualsiasi cifra venga premuta, compaiono le cifre
  *    della differenza che porta il totale al numero obiettivo
  *    (data + ora, oppure un numero personalizzato).
- *  - Premendo "=" il numero viene completato da solo e il risultato
- *    è esattamente l'obiettivo.
+ *  - Col force armato funzionano solo le cifre. TIENI PREMUTO "=" per il
+ *    risultato (le cifre mancanti si completano da sole) oppure
+ *    TIENI PREMUTO "AC" per annullare e tornare alla calcolatrice normale.
  *  - TIENI PREMUTO il display per aprire le impostazioni segrete.
  */
 public class MainActivity extends Activity {
@@ -182,6 +183,20 @@ public class MainActivity extends Activity {
                 onPlusLong();
                 return true;
             });
+        } else if (k.equals("=") || k.equals("AC")) {
+            // pressione lunga: funziona sempre, anche col force armato
+            b.setOnLongClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                if (k.equals("=")) {
+                    if (error) resetAll();
+                    equals();
+                } else {
+                    resetAll();
+                    historyView.setText("");
+                }
+                render();
+                return true;
+            });
         }
         return b;
     }
@@ -201,6 +216,10 @@ public class MainActivity extends Activity {
     }
 
     private void onKey(String k) {
+        // col force armato lo spettatore può premere solo le cifre:
+        // operatori, virgola, %, cancella, AC e = (tocco breve) vengono ignorati.
+        // "=" e AC funzionano solo con la pressione lunga.
+        if (armed && !Character.isDigit(k.charAt(0))) return;
         if (error && !k.equals("AC")) resetAll();
         switch (k) {
             case "AC": resetAll(); historyView.setText(""); break;
@@ -397,7 +416,7 @@ public class MainActivity extends Activity {
     private String targetDateString() {
         Calendar c = Calendar.getInstance();
         c.add(Calendar.MINUTE, prefs.getInt("offset", 1));
-        String fmt = FORMATS[Math.max(0, Math.min(FORMATS.length - 1, prefs.getInt("format", 0)))];
+        String fmt = FORMATS[Math.max(0, Math.min(FORMATS.length - 1, prefs.getInt("format", 3)))];
         return new SimpleDateFormat(fmt, Locale.ITALY).format(c.getTime());
     }
 
@@ -459,7 +478,7 @@ public class MainActivity extends Activity {
             rb.setId(1000 + i);
             rg.addView(rb);
         }
-        rg.check(1000 + prefs.getInt("format", 0));
+        rg.check(1000 + prefs.getInt("format", 3));
         box.addView(rg);
 
         TextView l2 = new TextView(this);
@@ -493,7 +512,7 @@ public class MainActivity extends Activity {
                     catch (NumberFormatException e) { off = 1; }
                     int sel = rg.getCheckedRadioButtonId() - 1000;
                     prefs.edit()
-                            .putInt("format", (sel >= 0 && sel < FORMATS.length) ? sel : 0)
+                            .putInt("format", (sel >= 0 && sel < FORMATS.length) ? sel : 3)
                             .putInt("offset", Math.max(0, off))
                             .putString("custom", customField.getText().toString().trim())
                             .putBoolean("group", group.isChecked())
